@@ -17,26 +17,30 @@ import java.util.List;
  */
 public class Ssml {
 
-    // Parses SSML to a SSMLNode, throwing on invalid SSML
+    // Parses SSML to a SSMLNode
     public static SSMLNode parseSSML(String ssml) {
         // NOTE: Don't forget to run unescapeXMLChars on the SSMLText
 
         if(!validateInputSSML(ssml)){
             throw new IllegalArgumentException("Tags could not be parsed");
         }
-//        String inputString = unescapeXMLChars(ssml);
+
         return getSSMLNode(ssml);
     }
 
-    private static boolean validateInputSSML(String inputString) {
+    private static boolean validateInputSSML(String inputString)
+    {
         return inputString.startsWith("<speak") && inputString.endsWith("</speak>");
     }
 
-    private static SSMLNode getSSMLNode(String inputString) {
-        if (inputString.isEmpty()){
+
+    private static SSMLNode getSSMLNode(String inputString)
+    {
+        if (inputString.isEmpty())
+        {
             return null;
         }
-        // Verify if the input string is valid SSML
+
         if (!inputString.startsWith("<") || !inputString.endsWith(">")){
             throw new IllegalArgumentException("Tags could not be parsed");
         }
@@ -44,14 +48,14 @@ public class Ssml {
         if(inputString.indexOf("<") == -1 || inputString.indexOf(">") == -1){
             return new SSMLText(unescapeXMLChars(inputString));
         }
-        // Extract the first tag
+
         String name = inputString.substring(inputString.indexOf("<")+1, inputString.indexOf(">")).trim();
 
 
         // Extract the attributes
         System.out.println(" Value of name " + name);
         String startTag = "<"+name+">";
-        // check if attributes exist
+
         List<SSMLAttribute> ssmlAttributes = new ArrayList<>();
         if (name.contains(" ")){
             String attributeString = name.substring(name.indexOf(" ")+1);
@@ -60,7 +64,7 @@ public class Ssml {
             }
             while (attributeString.contains("=")){
 
-                String key = attributeString.substring(0, attributeString.indexOf("=")).trim();
+                String key = attributeString.substring(0, attributeString.indexOf("="));
                 if(key.isEmpty()){
                     throw new IllegalArgumentException("Attributes could not be parsed");
                 }
@@ -82,11 +86,11 @@ public class Ssml {
                 System.out.println("Attribute String " + attributeString);
             }
 
-            // Remove Attributes from name if exists
+            // Remove Attributes
             name = name.substring(0, name.indexOf(" "));
         }
 
-        // Extract the children
+
 
         String endTag = "</"+name+">";
         // Validate if startTage and EndTag exists in InputString
@@ -95,11 +99,14 @@ public class Ssml {
         }
         String body = inputString.substring(startTag.length(), inputString.lastIndexOf(endTag));
         if (body.isEmpty()){
-            return new SSMLElement(name, ssmlAttributes, Collections.emptyList());
-        }
-        // if body doesn't contain Tags, attach it to Body
 
-        if((body.indexOf("<") == -1 && body.indexOf(">") == -1)){
+            return new SSMLElement(name, ssmlAttributes, Collections.emptyList());
+
+        }
+
+
+        if((body.indexOf("<") == -1 && body.indexOf(">") == -1))
+        {
             return new SSMLElement(name, ssmlAttributes, List.of(new SSMLText(unescapeXMLChars(body))));
         }
         if((body.indexOf("<") == -1 && body.indexOf(">") != -1) ||
@@ -116,23 +123,29 @@ public class Ssml {
         System.out.println("Value of Children " + body.substring(before.length(), body.lastIndexOf(">")+1));
         String children = body.substring(before.length(), body.lastIndexOf(">")+1);
         ArrayList<SSMLNode> childNodes = new ArrayList<>();
-        if (!before.isEmpty()){
+        if (before.isEmpty()){
             childNodes.add(new SSMLText(unescapeXMLChars(before)));
         }
-        if (!children.isEmpty()){
+        if (!children.isEmpty())
+        {
             childNodes.add(getSSMLNode(children));
         }
-        if (!after.isEmpty()){
+        if (after.isEmpty())
+        {
             childNodes.add(new SSMLText(unescapeXMLChars(after)));
         }
 
         return new SSMLElement(name, ssmlAttributes, childNodes);
     }
 
-    private static int countDoubleQuotes(String str) {
+    private static int countDoubleQuotes(String str)
+    {
         int count = 0;
-        for (int i = 0; i < str.length(); i++) {
-            if (str.charAt(i) == '"') {
+        for (int i = 0; i < str.length(); i++)
+        {
+            if (str.charAt(i) == '"')
+            {
+
                 count++;
             }
         }
@@ -140,20 +153,27 @@ public class Ssml {
     }
 
     // Recursively converts SSML node to string and unescapes XML chars
-    public static String ssmlNodeToText(SSMLNode node) {
+    public static String ssmlNodeToText(SSMLNode node)
+    {
         List<SSMLText> ssmlTextList = getSSMLTextList(node);
         StringBuffer stringBuffer = new StringBuffer();
-        for (SSMLText ssmlText : ssmlTextList){
+        for (SSMLText ssmlText : ssmlTextList)
+        {
             stringBuffer.append(ssmlText.text());
         }
         return stringBuffer.toString();
     }
 
-    private static List<SSMLText> getSSMLTextList(SSMLNode node) {
+    private static List<SSMLText> getSSMLTextList(SSMLNode node)
+    {
         List<SSMLText> ssmlTextList = new ArrayList<>();
-        if (node instanceof SSMLText){
+        if (node instanceof SSMLText)
+        {
             ssmlTextList.add((SSMLText) node);
-        } else if (node instanceof SSMLElement) {
+        }
+        else if (node instanceof SSMLElement)
+
+        {
             // Iterate over children
             SSMLElement ssmlElement = (SSMLElement) node;
             for (SSMLNode child : ssmlElement.children()){
@@ -164,7 +184,8 @@ public class Ssml {
     }
 
     // Already done for you
-    public static String unescapeXMLChars(String text) {
+    public static String unescapeXMLChars(String text)
+    {
         return text.replace("&lt;", "<").replace("&gt;", ">").replace("&amp;", "&");
     }
 
